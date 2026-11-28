@@ -11,13 +11,20 @@ const LOCAL_DEV_ORIGINS = [
   'http://localhost:4016',
   'http://localhost:5174',
   'http://localhost:4015',
+  'https://mili.endabelyu.com',
+  'https://mili-api.endabelyu.com',
 ];
 
 const envOrigins = process.env.FRONTEND_URL 
   ? process.env.FRONTEND_URL.split(',').map(u => u.trim()).filter(Boolean)
   : [];
 
-const trustedOrigins = [...envOrigins, ...LOCAL_DEV_ORIGINS];
+const trustedOrigins = Array.from(new Set([...envOrigins, ...LOCAL_DEV_ORIGINS]));
+
+const rawBetterAuthUrl = (process.env.BETTER_AUTH_URL || 'http://localhost:4015').replace(/\/+$/, '');
+const resolvedBaseUrl = rawBetterAuthUrl.endsWith('/api/auth')
+  ? rawBetterAuthUrl
+  : `${rawBetterAuthUrl}/api/auth`;
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -59,7 +66,7 @@ export const auth = betterAuth({
     },
   },
   baseURL: process.env.NODE_ENV === 'production'
-    ? `${process.env.BETTER_AUTH_URL}/api/auth`
+    ? resolvedBaseUrl
     : 'http://localhost:4015/api/auth',
   secret: process.env.BETTER_AUTH_SECRET,
   emailAndPassword: {
