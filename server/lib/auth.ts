@@ -22,6 +22,7 @@ const trustedOrigins = [...envOrigins, ...LOCAL_DEV_ORIGINS];
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: 'pg',
+    transaction: true,
     schema: {
       user: schema.users,
       session: schema.session,
@@ -40,14 +41,19 @@ export const auth = betterAuth({
     user: {
       create: {
         after: async (user) => {
-          logActivity(user.id, 'USER_REGISTER', `Pengguna baru terdaftar dengan email ${user.email}`);
+          // Defer slightly so the outer Drizzle transaction commits before FK insert into activity_logs
+          setTimeout(() => {
+            logActivity(user.id, 'USER_REGISTER', `Pengguna baru terdaftar dengan email ${user.email}`);
+          }, 250);
         },
       },
     },
     session: {
       create: {
         after: async (session) => {
-          logActivity(session.userId, 'USER_LOGIN', `Pengguna berhasil masuk ke sistem`);
+          setTimeout(() => {
+            logActivity(session.userId, 'USER_LOGIN', `Pengguna berhasil masuk ke sistem`);
+          }, 250);
         },
       },
     },
