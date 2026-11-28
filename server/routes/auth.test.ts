@@ -8,6 +8,10 @@ import authRoute from './auth';
 // Mock better-auth - use factory pattern with internal variables
 const mockAuthHandler = vi.fn();
 
+vi.mock('@server/lib/db', () => ({
+  db: {},
+}));
+
 vi.mock('@server/lib/auth', () => ({
   auth: {
     handler: (...args: unknown[]) => mockAuthHandler(...args),
