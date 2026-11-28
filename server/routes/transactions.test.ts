@@ -52,6 +52,7 @@ vi.mock('@server/lib/auth-middleware.server', () => ({
 // Mock activity logger so it doesn't interfere with db mocks
 vi.mock('@server/lib/activity-logger', () => ({
   logActivity: vi.fn(),
+  getClientIp: vi.fn(() => '127.0.0.1'),
 }));
 
 describe('Transactions API', () => {
