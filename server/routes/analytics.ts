@@ -1,6 +1,20 @@
 import { Hono } from 'hono';
 import { db } from '../lib/db';
-import { users, activityLogs } from '@db/schema';
+import {
+  users,
+  activityLogs,
+  session,
+  account,
+  transactions,
+  scheduledTransactions,
+  targets,
+  budgets,
+  accounts,
+  notifications,
+  feedbacks,
+  hiddenCategories,
+  categories,
+} from '@db/schema';
 import { requireAuth } from '../lib/auth-middleware.server';
 import { eq, sql, desc } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
@@ -123,7 +137,21 @@ analytics.delete('/users/:id', async (c) => {
     throw new HTTPException(400, { message: 'Cannot delete a developer' });
   }
 
-  await db.delete(users).where(eq(users.id, id));
+  await db.transaction(async (tx) => {
+    await tx.delete(session).where(eq(session.userId, id));
+    await tx.delete(account).where(eq(account.userId, id));
+    await tx.delete(transactions).where(eq(transactions.userId, id));
+    await tx.delete(scheduledTransactions).where(eq(scheduledTransactions.userId, id));
+    await tx.delete(targets).where(eq(targets.userId, id));
+    await tx.delete(budgets).where(eq(budgets.userId, id));
+    await tx.delete(accounts).where(eq(accounts.userId, id));
+    await tx.delete(notifications).where(eq(notifications.userId, id));
+    await tx.delete(feedbacks).where(eq(feedbacks.userId, id));
+    await tx.delete(activityLogs).where(eq(activityLogs.userId, id));
+    await tx.delete(hiddenCategories).where(eq(hiddenCategories.userId, id));
+    await tx.delete(categories).where(eq(categories.userId, id));
+    await tx.delete(users).where(eq(users.id, id));
+  });
 
   return c.json({ success: true });
 });
